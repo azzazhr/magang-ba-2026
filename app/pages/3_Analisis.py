@@ -37,41 +37,38 @@ except Exception as e:
 # ==========================================
 st.subheader("2. Filter Komentar untuk Dianalisis")
 
-try:
-    df_comments = pd.read_sql(
-        "SELECT comment_id, text_original, text_content, split FROM comments",
-        conn,
-    )
-except Exception as e:
-    st.error(f"Tabel 'comments' belum tersedia di database. Detail: {e}")
-    df_comments = pd.DataFrame(columns=['comment_id', 'text_original', 'sentiment_label'])
-
 source_filter = st.selectbox("Pilih Sumber Data", ["Semua Data", "Validation Set (Contoh)"])
 
 if st.button("Jalankan Analisis"):
-    if df_comments.empty:
-        st.warning("Data komentar kosong. Harap pastikan tabel database sudah terisi.")
-    else:
-        with st.spinner("Sedang memproses prediksi model..."):
-            if source_filter == "Semua Data":
-                source_ids = df_comments['comment_id'].tolist()
-            else:
-                try:
-                    split_df = pd.read_sql(
-                        "SELECT comment_id FROM comments WHERE lower(split) IN ('validation', 'val', 'validasi')",
-                        conn,
-                    )
-                    source_ids = split_df['comment_id'].tolist()
-                except Exception:
-                    source_ids = []
-            sample_ids = source_ids[:50]
-            if not sample_ids:
-                st.warning("Tidak ada komentar pada sumber data yang dipilih.")
-                st.stop()
-            processed_count = predict_and_store(conn, sample_ids)
-            
-            st.success(f"Analisis selesai! Sebanyak **{processed_count} komentar** berhasil diproses dan disimpan.")
-            st.info(f"Metadata tercatat dengan Model Version: `{card.get('experiment_id')}`")
+    with st.spinner("Sedang memproses prediksi model..."):
+        candidate_query = """
+            SELECT c.comment_id
+            FROM comments c
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM predictions p
+                WHERE p.comment_id = c.comment_id
+                  AND p.model_version = ?
+            )
+        """
+        query_params = [card.get("experiment_id")]
+        if source_filter == "Validation Set (Contoh)":
+            candidate_query += (
+                " AND lower(COALESCE(c.split, '')) "
+                "IN ('validation', 'val', 'validasi')"
+            )
+        candidate_query += " ORDER BY c.comment_id LIMIT 50"
+
+        candidates = pd.read_sql(candidate_query, conn, params=query_params)
+        sample_ids = candidates["comment_id"].tolist()
+        if not sample_ids:
+            st.warning("Tidak ada komentar baru yang belum dianalisis untuk sumber data ini.")
+            st.stop()
+
+        processed_count = predict_and_store(conn, sample_ids)
+
+        st.success(f"Analisis selesai! Sebanyak **{processed_count} komentar** berhasil diproses dan disimpan.")
+        st.info(f"Metadata tercatat dengan Model Version: `{card.get('experiment_id')}`")
 
 # ==========================================
 # 3. PRATINJAU HASIL PREDIKSI DARI DATABASE
