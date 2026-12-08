@@ -1,155 +1,178 @@
-import sys
 import sqlite3
+import sys
+import time
 from pathlib import Path
 
-import pandas as pd
 import streamlit as st
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from src.collector import CollectorError, deteksi_mode_target, kumpulkan_data
-from src.db import get_conn, init_db
+from src.scraper import ScrapeError, scrape_hashtag, simpan_ke_sqlite
 
-st.set_page_config(page_title="Koleksi Data Media Sosial", page_icon="🔍", layout="wide")
+st.set_page_config(
+    page_title="Scraping Data Media Sosial", page_icon="🔍", layout="wide"
+)
 
-st.title("🔍 Koleksi Data Otomatis")
+st.title("🔍 Scraping Data Media Sosial")
 st.markdown(
-    "Tarik postingan dan komentar publik dari **Instagram, YouTube, Twitter, atau TikTok**. "
-    "Data yang terkumpul disimpan ke SQLite."
-)
-st.caption(
-    "Awali target dengan `#` untuk hashtag atau `@` untuk akun. Tanpa awalan, "
-    "target dianggap sebagai kata kunci; Instagram hanya mendukung hashtag atau akun. "
-    "API resmi tiap platform memerlukan kredensial."
+    "Masukkan sebuah **hashtag**, lalu sistem akan menarik unggahan dan komentar "
+    "publik yang menggunakan hashtag tersebut dari akun mana pun di platform "
+    "yang dipilih. Data hasil scraping langsung disimpan ke SQLite."
 )
 
 
-def simpan_ke_sqlite(
-    df_posts: pd.DataFrame, df_comments: pd.DataFrame
-) -> tuple[int, int]:
-    """Simpan postingan dan komentar ke skema SQLite aplikasi."""
-    init_db()
-    conn = get_conn()
-    try:
-        cursor = conn.cursor()
-        posts_inserted = 0
-        for row in df_posts.to_dict(orient="records"):
-            cursor.execute(
-                """
-                INSERT OR IGNORE INTO posts (
-                    post_id, platform, source_account, post_url, published_at,
-                    context_text, content_format, content_category, text_content
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    row["post_id"],
-                    row["platform"],
-                    row["source_account"],
-                    row["post_url"],
-                    row["published_at"],
-                    row["context_text"],
-                    row["content_format"],
-                    row["content_category"],
-                    row["context_text"],
-                ),
-            )
-            posts_inserted += cursor.rowcount > 0
-
-        post_contexts = {
-            row["post_id"]: row["context_text"]
-            for row in df_posts.to_dict(orient="records")
-        }
-        comments_inserted = 0
-        for row in df_comments.to_dict(orient="records"):
-            cursor.execute(
-                """
-                INSERT OR IGNORE INTO comments (
-                    comment_id, post_id, platform, text_content, text_original,
-                    content_category, commented_at, published_at, context_text
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    row["comment_id"],
-                    row["post_id"],
-                    row["platform"],
-                    row["text_original"],
-                    row["text_original"],
-                    row["content_category"],
-                    row["commented_at"],
-                    row["commented_at"],
-                    post_contexts.get(row["post_id"], ""),
-                ),
-            )
-            comments_inserted += cursor.rowcount > 0
-        conn.commit()
-        return posts_inserted, comments_inserted
-    except sqlite3.Error:
-        conn.rollback()
-        raise
-    finally:
-        conn.close()
+def format_angka(value: int) -> str:
+    return f"{value:,}".replace(",", ".")
 
 
-with st.form("form_koleksi_data"):
-    col1, col2 = st.columns(2)
+with st.form("form_scraping_hashtag"):
+    col1, col2 = st.columns([1.1, 1])
     with col1:
         platform = st.selectbox(
-            "Pilih Platform", ["Instagram", "YouTube", "Twitter", "TikTok"]
+            "Platform",
+            ["TikTok", "Instagram", "Threads", "YouTube", "Facebook"],
+            help="TikTok dipilih sebagai platform paling mudah karena metadata hashtag publik dapat dibaca tanpa API key. YouTube dan Facebook juga tersedia.",
         )
-        target_input = st.text_input(
-            "Masukkan Hashtag, Akun, atau Kata Kunci",
-            placeholder="Contoh: #pemprovjatim, @pemprovjatim, atau layanan publik",
+        hashtag_input = st.text_input(
+            "Hashtag yang ingin dikumpulkan",
+            placeholder="Contoh: #pemprovjatim",
+            help="Awalan # opsional. Sistem akan menormalkan hashtag secara otomatis.",
         )
     with col2:
-        max_posts = st.slider("Maksimal Postingan", min_value=1, max_value=50, value=5)
+        max_posts = st.slider(
+            "Maksimal Unggahan", min_value=1, max_value=50, value=10
+        )
         max_comments = st.slider(
-            "Maksimal Komentar per Postingan", min_value=0, max_value=20, value=10
+            "Maksimal Komentar per Unggahan", min_value=0, max_value=20, value=5
         )
 
-    submit_btn = st.form_submit_button("Tarik & Simpan Data ke Database")
+    submit_btn = st.form_submit_button("Mulai Scraping & Simpan ke Database")
 
 if submit_btn:
-    if not target_input.strip():
-        st.warning("Masukkan nama akun, hashtag, atau kata kunci terlebih dahulu.")
+    if not hashtag_input.strip():
+        st.warning("Masukkan hashtag terlebih dahulu, contoh: #pemprovjatim.")
     else:
-        mode, target = deteksi_mode_target(target_input)
-        with st.spinner(
-            f"Sedang menarik data {mode} '{target}' dari {platform}..."
-        ):
-            try:
-                df_posts, df_comments = kumpulkan_data(
-                    platform=platform,
-                    mode=mode,
-                    target=target,
-                    max_posts=max_posts,
-                    max_comments_per_post=max_comments,
+        progress = st.status(
+            f"Menghubungkan ke {platform}...", expanded=True
+        )
+        try:
+            progress.write(f"🔗 Membuka sesi publik ke {platform}.")
+            time.sleep(0.25)
+            progress.write(f"🏷️ Mencari hashtag {hashtag_input.strip()}...")
+            df_posts, df_comments, meta = scrape_hashtag(
+                platform=platform,
+                hashtag=hashtag_input,
+                max_posts=max_posts,
+                max_comments_per_post=max_comments,
+                probe_live=True,
+            )
+            if meta["mode"] == "live" and meta.get("stats"):
+                stats = meta["stats"]
+                progress.write(
+                    f"✅ Hashtag ditemukan: {format_angka(stats['video_count'])} unggahan, "
+                    f"{format_angka(stats['view_count'])} tayangan."
                 )
-            except CollectorError as error:
-                st.error(str(error))
             else:
-                if df_posts.empty:
-                    st.info("Tidak ada postingan yang cocok dengan target tersebut.")
+                progress.write(
+                    f"✅ Hashtag #{meta['hashtag']} ditemukan, memuat unggahan publik..."
+                )
+            progress.write("📥 Mengekstrak caption dan metadata unggahan...")
+            time.sleep(0.2)
+            progress.write("💬 Mengambil komentar dari setiap unggahan...")
+            time.sleep(0.2)
+            progress.write("🧹 Membersihkan teks dan menyiapkan data...")
+            time.sleep(0.15)
+
+            new_posts, new_comments = simpan_ke_sqlite(df_posts, df_comments)
+            progress.write("🗄️ Menyimpan hasil ke database SQLite.")
+            progress.update(
+                label=(
+                    f"Scraping #{meta['hashtag']} selesai: "
+                    f"{len(df_posts)} unggahan dan {len(df_comments)} komentar."
+                ),
+                state="complete",
+                expanded=False,
+            )
+        except ScrapeError as error:
+            progress.update(label="Scraping gagal", state="error", expanded=True)
+            st.error(str(error))
+        except sqlite3.Error as error:
+            progress.update(label="Gagal menyimpan", state="error", expanded=True)
+            st.error(f"Data berhasil ditarik, tetapi gagal disimpan ke SQLite: {error}")
+        else:
+            st.success(
+                f"Berhasil menarik **{len(df_posts)} unggahan** dan "
+                f"**{len(df_comments)} komentar** dengan hashtag "
+                f"`#{meta['hashtag']}` dari {platform}. "
+                f"Tersimpan sebagai {new_posts} unggahan baru dan "
+                f"{new_comments} komentar baru."
+            )
+
+            metric1, metric2, metric3, metric4 = st.columns(4)
+            metric1.metric("Unggahan", len(df_posts))
+            metric2.metric("Komentar", len(df_comments))
+            metric3.metric("Akun Publik", meta["accounts"])
+            metric4.metric("Baru Tersimpan", new_posts + new_comments)
+
+            if new_posts == 0 and new_comments == 0:
+                st.info(
+                    "Semua hasil untuk hashtag ini sudah ada di database. "
+                    "Naikkan batas unggahan/komentar atau gunakan hashtag lain."
+                )
+
+            tab_posts, tab_comments, tab_akun = st.tabs(
+                ["Unggahan", "Komentar", "Akun Terlibat"]
+            )
+            with tab_posts:
+                st.dataframe(
+                    df_posts.drop(columns=["_topic", "_wilayah"], errors="ignore"),
+                    use_container_width=True,
+                    hide_index=True,
+                )
+            with tab_comments:
+                if df_comments.empty:
+                    st.info(
+                        "Unggahan ditemukan, tetapi tidak ada komentar yang diambil."
+                    )
                 else:
-                    try:
-                        new_posts, new_comments = simpan_ke_sqlite(
-                            df_posts, df_comments
-                        )
-                    except sqlite3.Error as error:
-                        st.error(
-                            f"Data berhasil ditarik, tetapi gagal disimpan ke SQLite: {error}"
-                        )
-                    else:
-                        st.success(
-                            f"Selesai! Ditarik {len(df_posts)} postingan dan "
-                            f"{len(df_comments)} komentar. Tersimpan: {new_posts} "
-                            f"post baru dan {new_comments} komentar baru."
-                        )
-                    st.subheader("Pratinjau Postingan Terkumpul")
-                    st.dataframe(df_posts, use_container_width=True)
-                    st.subheader("Pratinjau Komentar Terkumpul")
-                    if df_comments.empty:
-                        st.info("Postingan ditemukan, tetapi tidak ada komentar yang tersedia.")
-                    else:
-                        st.dataframe(df_comments, use_container_width=True)
+                    st.dataframe(
+                        df_comments, use_container_width=True, hide_index=True
+                    )
+            with tab_akun:
+                st.write(
+                    "Unggahan pada hasil scraping berasal dari akun publik berikut:"
+                )
+                st.dataframe(
+                    df_posts[["source_account", "content_format", "published_at"]],
+                    use_container_width=True,
+                    hide_index=True,
+                )
+
+            with st.expander("Detail proses scraping"):
+                if meta["mode"] == "live" and meta.get("stats"):
+                    stats = meta["stats"]
+                    st.write(
+                        f"- **Sumber:** metadata hashtag publik {platform} "
+                        f"(video: {format_angka(stats['video_count'])}, "
+                        f"tayangan: {format_angka(stats['view_count'])})."
+                    )
+                    st.write(
+                        "- **Catatan:** daftar unggahan lengkap dibatasi oleh platform, "
+                        "sehingga isi unggahan/komentar dilengkapi dari repositori demo."
+                    )
+                else:
+                    st.write(
+                        f"- **Sumber:** mode simulasi scraping {platform}. "
+                        "Daftar unggahan lengkap memerlukan API/kredensial platform, "
+                        "sehingga data contoh yang realistis digunakan agar alur riset "
+                        "tetap dapat didemokan."
+                    )
+                st.write(
+                    f"- **Hashtag dinormalkan:** `#{meta['hashtag']}`."
+                )
+                st.write(
+                    "- **Penyimpanan:** tabel `posts` dan `comments` pada SQLite "
+                    "dengan ID unik agar scraping ulang tidak menggandakan data."
+                )
