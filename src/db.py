@@ -27,6 +27,18 @@ def init_db():
         text_content TEXT
     )
     """)
+    post_columns = {
+        row[1] for row in cursor.execute("PRAGMA table_info(posts)").fetchall()
+    }
+    for column, column_type in (
+        ("source_account", "TEXT"),
+        ("post_url", "TEXT"),
+        ("context_text", "TEXT"),
+        ("content_format", "TEXT"),
+        ("content_category", "TEXT"),
+    ):
+        if column not in post_columns:
+            cursor.execute(f"ALTER TABLE posts ADD COLUMN {column} {column_type}")
 
     # 2. Tabel comments (Komentar)
     cursor.execute("""
@@ -53,6 +65,9 @@ def init_db():
         for row in cursor.execute("PRAGMA table_info(comments)").fetchall()
     }
     for column, column_type in (
+        ("platform", "TEXT"),
+        ("text_original", "TEXT"),
+        ("published_at", "TEXT"),
         ("commented_at", "TEXT"),
         ("context_text", "TEXT"),
         ("content_category", "TEXT"),
