@@ -77,6 +77,31 @@ count = len(df_res)
 st.subheader(f"Ditemukan {count} Komentar")
 
 if count > 0:
-    st.dataframe(df_res, use_container_width=True)
+    st.caption(
+        "Setiap baris adalah satu komentar unik. Kolom **Caption Unggahan** berisi "
+        "caption unggahan induk, sehingga caption yang sama wajar muncul pada "
+        "beberapa komentar yang berasal dari unggahan yang sama."
+    )
+    display_columns = [
+        ("comment_id", "ID Komentar"),
+        ("platform", "Platform"),
+        ("content_category", "Kategori"),
+        ("text_original", "Teks Komentar"),
+        ("commented_at", "Waktu Komentar"),
+        ("post_id", "ID Unggahan"),
+        ("context_text", "Caption Unggahan"),
+        ("model_label", "Prediksi Model"),
+        ("verified_label", "Hasil Verifikasi"),
+        ("is_eligible", "Layak"),
+    ]
+    available_columns = [
+        (column, label)
+        for column, label in display_columns
+        if column in df_res.columns
+    ]
+    df_tampil = df_res[[column for column, _ in available_columns]].rename(
+        columns=dict(available_columns)
+    )
+    st.dataframe(df_tampil, use_container_width=True, hide_index=True)
 else:
     st.info("Tidak ada data yang cocok dengan kriteria filter tersebut.")
