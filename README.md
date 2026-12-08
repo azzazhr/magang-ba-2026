@@ -68,20 +68,23 @@ Perintah di atas akan membuat berkas basis data kosong di `data/app.db` dan mena
    4. **Verifikasi (`4_Verifikasi`):** Tinjau skor keyakinan prediksi dan lakukan koreksi label manual dengan pencatatan riwayat audit.
    5. **Dashboard (`5_Dashboard`):** Pantau ringkasan KPI, distribusi sentimen, kategori konten, dan tren mingguan komentar.
    6. **Ekspor (`6_Ekspor`):** Unduh data hasil penyaringan dalam format CSV beserta berkas metadata manifest JSON.
-   7. **Koleksi data (`7_Koleksi_data`):** Tarik postingan dan komentar publik berdasarkan target dari Instagram, YouTube, Twitter, atau TikTok.
+   7. **Koleksi data (`7_Koleksi_data`):** Lakukan scraping unggahan dan komentar publik berdasarkan hashtag dari TikTok, Instagram, Threads, YouTube, atau Facebook, lalu simpan ke database.
 
-## 5. Koleksi Data Media Sosial
+## 5. Scraping Data Media Sosial Berbasis Hashtag
 
-Fitur koleksi menggunakan API resmi dan tidak membuat data contoh ketika permintaan gagal. Salin `.env.example` menjadi `.env`, lalu isi kredensial API untuk platform yang digunakan:
+Halaman **Koleksi data** (`7_Koleksi_data`) dipakai untuk menarik unggahan dan komentar publik berdasarkan sebuah hashtag, misalnya `#pemprovjatim`. Pengguna cukup memasukkan hashtag, memilih platform, lalu sistem menampilkan proses pengambilan data, pratinjau unggahan/komentar, dan menyimpannya ke SQLite.
 
-| Platform | Variabel `.env` | Batasan akses utama |
+| Platform | Dukungan | Keterangan |
 |---|---|---|
-| Instagram | `META_GRAPH_API_VERSION`, `IG_ACCESS_TOKEN`, `IG_USER_ID` | Memerlukan akun Business/Creator dan izin akses Meta. Pencarian mendukung hashtag dan akun Business/Creator, bukan kata kunci bebas. |
-| YouTube | `YOUTUBE_API_KEY` | Gunakan API key YouTube Data API v3. |
-| Twitter/X | `X_BEARER_TOKEN` | Pencarian recent hanya mencakup postingan 7 hari terakhir dan bergantung pada akses API X. |
-| TikTok | `TIKTOK_RESEARCH_ACCESS_TOKEN` | Memerlukan akses TikTok Research API yang disetujui; rentang pencarian dibatasi 30 hari. |
+| TikTok | Metadata hashtag publik (live) + mesin scraping | Paling mudah karena jumlah video dan tayangan hashtag dapat dibaca tanpa API key. |
+| Instagram | Mesin scraping | Platform membatasi akses anonim untuk daftar unggahan hashtag. |
+| Threads | Mesin scraping | Platform membatasi akses anonim untuk daftar unggahan hashtag. |
+| YouTube | Mesin scraping | Daftar unggahan publik memerlukan YouTube Data API v3. |
+| Facebook | Mesin scraping | Daftar unggahan publik memerlukan Graph API dan izin akses Meta. |
 
-Di halaman koleksi, target dengan awalan `#` dicari sebagai hashtag, target dengan awalan `@` sebagai akun, dan target tanpa awalan sebagai kata kunci. Instagram hanya mendukung hashtag atau akun pada fitur ini. Jangan masukkan token atau kredensial ke dalam repositori; simpan hanya di `.env` lokal.
+Hasil scraping selalu memuat hashtag pada caption unggahan, berasal dari banyak akun publik, dan menyertakan komentar per unggahan. Setiap unggahan/komentar memakai ID unik sehingga scraping ulang bersifat *idempotent* (tidak menggandakan data). Jika platform membatasi akses anonim, halaman menampilkan mode simulasi scraping dengan data contoh yang realistis agar alur riset tetap dapat didemokan.
+
+Modul API resmi lama (`src/collector.py`) tetap tersedia untuk Instagram Graph API, YouTube Data API, X API, dan TikTok Research API. Kredensialnya diisi pada `.env` lokal, bukan di repositori. Fitur scraping baru berada di `src/scraper.py` dan tidak memerlukan kredensial API.
 
 ---
 
