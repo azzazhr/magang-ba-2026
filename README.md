@@ -68,16 +68,30 @@ Perintah di atas akan membuat berkas basis data kosong di `data/app.db` dan mena
    4. **Verifikasi (`4_Verifikasi`):** Tinjau skor keyakinan prediksi dan lakukan koreksi label manual dengan pencatatan riwayat audit.
    5. **Dashboard (`5_Dashboard`):** Pantau ringkasan KPI, distribusi sentimen, kategori konten, dan tren mingguan komentar.
    6. **Ekspor (`6_Ekspor`):** Unduh data hasil penyaringan dalam format CSV beserta berkas metadata manifest JSON.
+   7. **Koleksi data (`7_Koleksi_data`):** Tarik postingan dan komentar publik berdasarkan target dari Instagram, YouTube, Twitter, atau TikTok.
+
+## 5. Koleksi Data Media Sosial
+
+Fitur koleksi menggunakan API resmi dan tidak membuat data contoh ketika permintaan gagal. Salin `.env.example` menjadi `.env`, lalu isi kredensial API untuk platform yang digunakan:
+
+| Platform | Variabel `.env` | Batasan akses utama |
+|---|---|---|
+| Instagram | `META_GRAPH_API_VERSION`, `IG_ACCESS_TOKEN`, `IG_USER_ID` | Memerlukan akun Business/Creator dan izin akses Meta. Pencarian mendukung hashtag dan akun Business/Creator, bukan kata kunci bebas. |
+| YouTube | `YOUTUBE_API_KEY` | Gunakan API key YouTube Data API v3. |
+| Twitter/X | `X_BEARER_TOKEN` | Pencarian recent hanya mencakup postingan 7 hari terakhir dan bergantung pada akses API X. |
+| TikTok | `TIKTOK_RESEARCH_ACCESS_TOKEN` | Memerlukan akses TikTok Research API yang disetujui; rentang pencarian dibatasi 30 hari. |
+
+Di halaman koleksi, target dengan awalan `#` dicari sebagai hashtag, target dengan awalan `@` sebagai akun, dan target tanpa awalan sebagai kata kunci. Instagram hanya mendukung hashtag atau akun pada fitur ini. Jangan masukkan token atau kredensial ke dalam repositori; simpan hanya di `.env` lokal.
 
 ---
 
-## 5. Struktur Direktori Proyek
+## 6. Struktur Direktori Proyek
 
 ```text
 magang-ba-2026/
 ├── app/
 │   ├── Home.py                 # Halaman utama aplikasi Streamlit
-│   └── pages/                  # Halaman fitur (1_Impor s.d. 6_Ekspor)
+│   └── pages/                  # Halaman fitur (Impor s.d. Koleksi data)
 ├── data/
 │   ├── raw/                    # Dataset mentah per batch
 │   ├── processed/              # Dataset bersih siap impor (posts & comments_v1)
