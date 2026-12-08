@@ -48,8 +48,8 @@ with col2:
     st.metric("Jumlah Kolom Kontrak", f"{len(df_export.columns)}")
 
 if not df_export.empty:
-    st.subheader("🔍 Pratinjau 5 Baris Pertama")
-    st.dataframe(df_export.head(5), use_container_width=True)
+    st.subheader("🔍 Pratinjau Seluruh Data")
+    st.dataframe(df_export, height=250, use_container_width=True)
 
     # Susun Manifest / Metadata Ekspor (memenuhi TC-15)
     data_versions = (
