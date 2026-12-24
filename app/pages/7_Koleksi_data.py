@@ -66,6 +66,7 @@ page_header(
         "di fitur Data."
     ),
     badge="Sumber Data • Scraping Media Sosial",
+    chips=["Instagram", "TikTok", "YouTube", "Facebook", "Threads", "X"],
 )
 
 def hitung_terverifikasi_di_db(df_comments: pd.DataFrame) -> int:

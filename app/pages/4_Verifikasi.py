@@ -25,6 +25,7 @@ page_header(
         "label secara transparan dengan riwayat perubahan yang tercatat."
     ),
     badge="Tahap 4 • Validasi Manusia",
+    chips=["Detail prediksi", "Koreksi label", "Riwayat audit"],
 )
 
 # Koneksi ke database SQLite

@@ -20,6 +20,7 @@ page_header(
         "aplikasi dengan validasi kolom wajib, baris kosong, duplikasi, dan konflik data."
     ),
     badge="Tahap 1 • Manajemen Data",
+    chips=["CSV Posts", "CSV Comments", "Validasi kualitas", "SQLite"],
 )
 
 # Pastikan tabel sudah terinisialisasi

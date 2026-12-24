@@ -22,6 +22,7 @@ page_header(
         "verifikasi interaktif dengan filter terpusat di sidebar."
     ),
     badge="Tahap 5 • Monitoring & Insight",
+    chips=["KPI utama", "Distribusi sentimen", "Tren mingguan", "Analisis kategori"],
 )
 
 init_db()

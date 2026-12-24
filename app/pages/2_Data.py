@@ -24,6 +24,7 @@ page_header(
         "komentar dan postingan hasil scraping secara dinamis."
     ),
     badge="Tahap 2 • Eksplorasi Data",
+    chips=["Filter sidebar", "Data Komentar", "Data Postingan", "Pencarian kata kunci"],
 )
 
 init_db()

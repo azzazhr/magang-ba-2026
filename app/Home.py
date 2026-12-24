@@ -25,6 +25,14 @@ page_header(
         "konten publik media sosial."
     ),
     badge="Lab Business Analytics • Versi Pengembangan",
+    chips=[
+        "Instagram",
+        "TikTok",
+        "YouTube",
+        "Facebook",
+        "Threads",
+        "X",
+    ],
 )
 
 init_db()
@@ -42,11 +50,17 @@ try:
 except Exception:
     total_posts = total_comments = total_predictions = total_verifications = 0
 
+st.markdown(
+    '<div class="section-kicker">Ringkasan Database</div>'
+    '<div class="section-title">Angka Terkini Aplikasi</div>',
+    unsafe_allow_html=True,
+)
+
 metric_cols = st.columns(4)
-metric_cols[0].metric("Total Unggahan", f"{total_posts:,}")
-metric_cols[1].metric("Total Komentar", f"{total_comments:,}")
-metric_cols[2].metric("Hasil Prediksi", f"{total_predictions:,}")
-metric_cols[3].metric("Koreksi Terverifikasi", f"{total_verifications:,}")
+metric_cols[0].metric("📄 Total Unggahan", f"{total_posts:,}")
+metric_cols[1].metric("💬 Total Komentar", f"{total_comments:,}")
+metric_cols[2].metric("🤖 Hasil Prediksi", f"{total_predictions:,}")
+metric_cols[3].metric("✅ Koreksi Terverifikasi", f"{total_verifications:,}")
 
 st.markdown(
     '<div class="section-kicker">Alur Kerja</div>'

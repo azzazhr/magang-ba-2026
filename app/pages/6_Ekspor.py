@@ -25,6 +25,7 @@ page_header(
         "sesuai parameter filter aktif, lengkap dengan manifest metadata."
     ),
     badge="Tahap 6 • Publikasi Data",
+    chips=["CSV terfilter", "Manifest metadata", "Siap reproduksi"],
 )
 
 # Koneksi database

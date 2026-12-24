@@ -24,6 +24,7 @@ page_header(
         "sentimen komentar dan menyimpan hasilnya ke database."
     ),
     badge="Tahap 3 • Inferensi Model",
+    chips=["Model tersimpan", "Inferensi batch", "Simpan otomatis ke database"],
 )
 
 init_db()
