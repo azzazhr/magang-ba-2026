@@ -68,7 +68,7 @@ Perintah di atas akan membuat berkas basis data kosong di `data/app.db` dan mena
    4. **Verifikasi (`4_Verifikasi`):** Tinjau skor keyakinan prediksi dan lakukan koreksi label manual dengan pencatatan riwayat audit.
    5. **Dashboard (`5_Dashboard`):** Pantau ringkasan KPI, distribusi sentimen, kategori konten, dan tren mingguan komentar.
    6. **Ekspor (`6_Ekspor`):** Unduh data hasil penyaringan dalam format CSV beserta berkas metadata manifest JSON.
-   7. **Koleksi data (`7_Koleksi_data`):** Lakukan scraping unggahan dan komentar publik berdasarkan hashtag dari TikTok, Instagram, Threads, YouTube, atau Facebook, lalu simpan ke database.
+   7. **Koleksi data (`7_Koleksi_data`):** Lakukan scraping unggahan dan komentar publik berdasarkan hashtag dari TikTok, Instagram, Threads, YouTube, Facebook, atau X, lalu simpan ke database.
 
 ## 5. Scraping Data Media Sosial Berbasis Hashtag
 
@@ -81,6 +81,7 @@ Halaman **Koleksi data** (`7_Koleksi_data`) dipakai untuk menarik unggahan dan k
 | Threads | Mesin scraping | Platform membatasi akses anonim untuk daftar unggahan hashtag. |
 | YouTube | Mesin scraping | Daftar unggahan publik memerlukan YouTube Data API v3. |
 | Facebook | Mesin scraping | Daftar unggahan publik memerlukan Graph API dan izin akses Meta. |
+| X | Mesin scraping | Daftar unggahan publik memerlukan X API v2. |
 
 Hasil scraping selalu memuat hashtag pada caption unggahan, berasal dari banyak akun publik, dan menyertakan komentar per unggahan. Setiap unggahan/komentar memakai ID unik sehingga scraping ulang bersifat *idempotent* (tidak menggandakan data). Jika platform membatasi akses anonim, halaman menampilkan mode simulasi scraping dengan data contoh yang realistis agar alur riset tetap dapat didemokan.
 
