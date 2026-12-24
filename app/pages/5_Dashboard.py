@@ -14,7 +14,7 @@ from src.ui import inject_css, page_header
 
 st.set_page_config(page_title="Dashboard Analisis Sentimen", page_icon="📊", layout="wide")
 
-inject_css()
+inject_css(has_sidebar=True)
 page_header(
     title="Dashboard Analisis Sentimen & Kebijakan Publik",
     subtitle=(

@@ -17,7 +17,7 @@ from src.ui import inject_css, page_header
 
 st.set_page_config(page_title="Ekspor Data", page_icon="📥", layout="wide")
 
-inject_css()
+inject_css(has_sidebar=True)
 page_header(
     title="Ekspor Data Analisis & Verifikasi",
     subtitle=(
