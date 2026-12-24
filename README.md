@@ -2,6 +2,10 @@
 
 Aplikasi web berbasis **Streamlit** dan **IndoBERT** untuk membantu dosen dan peneliti Laboratorium Business Analytics mengimpor, memeriksa kualitas data, mencari, menganalisis sentimen, memverifikasi, serta mengekspor data unggahan dan komentar media sosial resmi Pemprov Jawa Timur.
 
+## Tautan Penting
+- **URL Aplikasi:** https://riset-sentimen-pemprov-jatim.streamlit.app/
+- **Repositori GitHub:** https://github.com/azzazhr/magang-ba-2026
+  
 ---
 
 ## 1. Prasyarat Sistem
