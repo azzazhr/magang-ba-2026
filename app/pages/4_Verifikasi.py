@@ -13,11 +13,19 @@ from datetime import datetime
 from src.db import get_conn, init_db
 from src.queries import latest_predictions
 from src.verify import add_verification, current_label
+from src.ui import inject_css, page_header
 
 st.set_page_config(page_title="Verifikasi & Detail Prediksi", page_icon="🔍", layout="wide")
 
-st.title("🔍 Halaman Verifikasi & Detail Prediksi")
-st.write("Gunakan halaman ini untuk memverifikasi detail prediksi, konteks unggahan, dan melakukan koreksi label secara transparan.")
+inject_css()
+page_header(
+    title="Verifikasi & Detail Prediksi",
+    subtitle=(
+        "Periksa detail prediksi, baca konteks unggahan, dan lakukan koreksi "
+        "label secara transparan dengan riwayat perubahan yang tercatat."
+    ),
+    badge="Tahap 4 • Validasi Manusia",
+)
 
 # Koneksi ke database SQLite
 init_db()

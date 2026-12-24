@@ -8,11 +8,19 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../'
 from src.db import get_conn, init_db
 from src.importer import import_posts, import_comments
 from src.quality import check_required, check_rows, check_duplicates_and_conflicts
+from src.ui import inject_css, page_header
 
 st.set_page_config(page_title="Impor Data", page_icon="📥", layout="wide")
 
-st.title("📥 Impor Data v0 ke Database SQLite")
-st.write("Unggah file CSV (Posts atau Comments) untuk dimasukkan ke dalam database aplikasi.")
+inject_css()
+page_header(
+    title="Impor Data ke Database",
+    subtitle=(
+        "Unggah file CSV posts atau comments untuk dimasukkan ke database "
+        "aplikasi dengan validasi kolom wajib, baris kosong, duplikasi, dan konflik data."
+    ),
+    badge="Tahap 1 • Manajemen Data",
+)
 
 # Pastikan tabel sudah terinisialisasi
 init_db()

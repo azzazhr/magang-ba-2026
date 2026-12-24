@@ -10,11 +10,19 @@ import sqlite3
 import pandas as pd
 from src.queries import filter_comments
 from src.db import get_conn, init_db
+from src.ui import inject_css, page_header
 
 st.set_page_config(page_title="Dashboard Analisis Sentimen", page_icon="📊", layout="wide")
 
-st.title("📊 Dashboard Analisis Sentimen & Kebijakan Publik")
-st.markdown("Eksplorasi data riil, distribusi sentimen, dan metrik verifikasi interaktif dengan filter terpusat.")
+inject_css()
+page_header(
+    title="Dashboard Analisis Sentimen & Kebijakan Publik",
+    subtitle=(
+        "Eksplorasi data riil, distribusi sentimen, tren mingguan, dan metrik "
+        "verifikasi interaktif dengan filter terpusat di sidebar."
+    ),
+    badge="Tahap 5 • Monitoring & Insight",
+)
 
 init_db()
 conn = get_conn()

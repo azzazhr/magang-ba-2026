@@ -33,6 +33,7 @@ SUPPORTED_PLATFORMS = (
     "Threads",
     "YouTube",
     "Facebook",
+    "X",
 )
 
 _PLATFORM_PREFIX = {
@@ -41,6 +42,7 @@ _PLATFORM_PREFIX = {
     "Threads": "TH",
     "YouTube": "YT",
     "Facebook": "FB",
+    "X": "X",
 }
 
 _USER_AGENT = (
@@ -91,8 +93,17 @@ _ACCOUNTS = {
         "infojatim", "surabayaupdate", "malangraya.info", "warga.sidoarjo",
         "kabar.jember", "banyuwangi.hits", "nganjuk.update", "tuban.info",
         "gresik.news", "infopublicjatim", "pantaujatim", "jemberwarga",
-        "surabayahits", "lensa.malang", "bojonegoro.info", "madiunupdate",
+        "surabayahits", "lensa_malang", "bojonegoro.info", "madiunupdate",
         "warga.pasuruan", "delta.jatim", "suroboyo.kita", "wargajatim.id",
+        "laporjatim",
+    ],
+    "X": [
+        "pemprovjatim", "kominfojatim", "dishubjatim", "jatimprov",
+        "infojatim", "surabayaupdate", "malangraya_info", "warga_sidoarjo",
+        "kabar_jember", "banyuwangi_hits", "nganjuk_update", "tuban_info",
+        "gresik_news", "infopublicjatim", "pantaujatim", "jemberwarga",
+        "surabayahits", "lensa_malang", "bojonegoro_info", "madiunupdate",
+        "warga_pasuruan", "delta_jatim", "suroboyo_kita", "wargajatim_id",
         "laporjatim",
     ],
 }
@@ -259,6 +270,8 @@ def _post_url(platform: str, account: str, code: str) -> str:
         return f"https://www.youtube.com/watch?v={code}"
     if platform == "Facebook":
         return f"https://www.facebook.com/{account}/posts/{code}"
+    if platform == "X":
+        return f"https://x.com/{account}/status/{code}"
     return f"https://www.threads.net/@{account}/post/{code}"
 
 
@@ -271,6 +284,8 @@ def _format_for(rng: random.Random, platform: str) -> str:
         return rng.choice(["Video", "Video/Shorts"])
     if platform == "Facebook":
         return rng.choice(["Image", "Video", "Text/Link"])
+    if platform == "X":
+        return rng.choice(["Text", "Image", "Video"])
     return rng.choice(["Text", "Image", "Video"])
 
 
@@ -458,7 +473,17 @@ def simpan_ke_sqlite(
                     row["context_text"],
                 ),
             )
-            posts_inserted += cursor.rowcount > 0
+            if cursor.rowcount > 0:
+                posts_inserted += 1
+            elif str(row.get("source_account") or "").strip():
+                cursor.execute(
+                    """
+                    UPDATE posts SET source_account = ?
+                    WHERE post_id = ?
+                      AND (source_account IS NULL OR TRIM(source_account) = '')
+                    """,
+                    (row["source_account"], row["post_id"]),
+                )
 
         post_contexts = {
             row["post_id"]: row["context_text"]

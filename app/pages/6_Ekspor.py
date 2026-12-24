@@ -13,11 +13,19 @@ if ROOT_DIR not in sys.path:
 
 from src.export import export_filtered
 from src.db import get_conn, init_db
+from src.ui import inject_css, page_header
 
 st.set_page_config(page_title="Ekspor Data", page_icon="📥", layout="wide")
 
-st.title("📥 Ekspor Data Analisis & Verifikasi")
-st.markdown("Unduh dataset hasil saringan analisis sentimen dan validasi manual sesuai parameter filter aktif.")
+inject_css()
+page_header(
+    title="Ekspor Data Analisis & Verifikasi",
+    subtitle=(
+        "Unduh dataset hasil saringan analisis sentimen dan validasi manual "
+        "sesuai parameter filter aktif, lengkap dengan manifest metadata."
+    ),
+    badge="Tahap 6 • Publikasi Data",
+)
 
 # Koneksi database
 def get_connection():

@@ -67,12 +67,14 @@ def filter_comments(conn, platform=None, platforms=None, category=None, categori
     if df.empty:
         return df
 
-    # 2. Normalisasi kolom platform
-    if "platform" not in df.columns or df["platform"].isna().all():
-        if "post_platform" in df.columns:
-            df["platform"] = df["post_platform"]
-        else:
-            df["platform"] = "Instagram"
+    # 2. Normalisasi kolom platform: baris lama yang platform komentarnya
+    # kosong mengambil platform dari unggahan induknya.
+    if "platform" not in df.columns:
+        df["platform"] = pd.NA
+    if "post_platform" in df.columns:
+        df["platform"] = df["platform"].fillna(df["post_platform"])
+    if df["platform"].isna().all():
+        df["platform"] = "Instagram"
 
     # 3. Normalisasi teks agar tidak nan
     if "text_original" not in df.columns:
@@ -223,10 +225,13 @@ def filter_comments(conn, platform=None, platforms=None, category=None, categori
 
     # 10. Filter Rentang Tanggal
     if "commented_at" in df.columns and not df.empty:
+        tanggal_komentar = pd.to_datetime(
+            df["commented_at"], errors="coerce", format="mixed", dayfirst=True
+        ).dt.date
         if active_start:
-            df = df[pd.to_datetime(df["commented_at"], errors='coerce').dt.date >= pd.to_datetime(active_start).date()]
+            df = df[tanggal_komentar >= pd.to_datetime(active_start).date()]
         if active_end:
-            df = df[pd.to_datetime(df["commented_at"], errors='coerce').dt.date <= pd.to_datetime(active_end).date()]
+            df = df[tanggal_komentar <= pd.to_datetime(active_end).date()]
 
     # 11. Pilih kolom akhir yang dibutuhkan halaman Data dan Dashboard.
     desired_cols = [
@@ -238,6 +243,92 @@ def filter_comments(conn, platform=None, platforms=None, category=None, categori
 
     final_cols = [c for c in desired_cols if c in df.columns]
     return df[final_cols]
+
+
+def filter_posts(conn, platform=None, platforms=None, category=None, categories=None,
+                 start_date=None, date_from=None, end_date=None, date_to=None,
+                 keyword=None, **kwargs):
+    """Ambil postingan hasil scraping (termasuk yang belum memiliki komentar)."""
+    selected_platforms = platforms if platforms is not None else platform
+    if isinstance(selected_platforms, str):
+        selected_platforms = [selected_platforms]
+    selected_platforms = [
+        value for value in (selected_platforms or []) if value and value != "Semua"
+    ]
+
+    selected_categories = categories if categories is not None else category
+    if isinstance(selected_categories, str):
+        selected_categories = [selected_categories]
+    selected_categories = [
+        value for value in (selected_categories or []) if value and value != "Semua"
+    ]
+
+    active_start = date_from if date_from is not None else start_date
+    active_end = date_to if date_to is not None else end_date
+
+    try:
+        df = pd.read_sql("SELECT * FROM posts", conn)
+    except Exception:
+        return pd.DataFrame()
+
+    if df.empty:
+        return df
+
+    for column in (
+        "post_id", "platform", "source_account", "post_url",
+        "published_at", "context_text", "content_format", "content_category",
+    ):
+        if column not in df.columns:
+            df[column] = pd.NA
+
+    for column in ("source_account", "post_url", "context_text", "content_format"):
+        df[column] = df[column].replace(
+            r"^\s*(nan|none|null)?\s*$", pd.NA, regex=True
+        ).fillna("")
+
+    if selected_platforms:
+        df = df[df["platform"].isin(selected_platforms)]
+    if selected_categories:
+        df = df[df["content_category"].isin(selected_categories)]
+
+    if keyword and keyword.strip() != "":
+        kw = keyword.strip().lower()
+        mask = (
+            df["context_text"].astype(str).str.lower().str.contains(kw, na=False)
+            | df["source_account"].astype(str).str.lower().str.contains(kw, na=False)
+            | df["post_id"].astype(str).str.lower().str.contains(kw, na=False)
+        )
+        df = df[mask]
+
+    if active_start or active_end:
+        tanggal = pd.to_datetime(
+            df["published_at"],
+            errors="coerce",
+            utc=True,
+            format="mixed",
+            dayfirst=True,
+        ).dt.date
+        if active_start:
+            df = df[tanggal >= pd.to_datetime(active_start).date()]
+        if active_end:
+            df = df[tanggal <= pd.to_datetime(active_end).date()]
+
+    try:
+        df_counts = pd.read_sql(
+            "SELECT post_id, COUNT(*) AS comment_count FROM comments GROUP BY post_id",
+            conn,
+        )
+        df = df.merge(df_counts, on="post_id", how="left")
+    except Exception:
+        df["comment_count"] = 0
+    df["comment_count"] = df["comment_count"].fillna(0).astype(int)
+
+    desired_cols = [
+        "post_id", "platform", "source_account", "post_url", "published_at",
+        "context_text", "content_format", "content_category", "comment_count",
+    ]
+    final_cols = [c for c in desired_cols if c in df.columns]
+    return df[final_cols].reset_index(drop=True)
 
 
 def latest_predictions(conn, model_version=None):
