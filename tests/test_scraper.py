@@ -70,7 +70,7 @@ class HashtagScraperTests(unittest.TestCase):
         )
 
     def test_every_platform_is_supported(self):
-        for platform in ["TikTok", "Instagram", "Threads", "YouTube", "Facebook"]:
+        for platform in ["TikTok", "Instagram", "Threads", "YouTube", "Facebook", "X"]:
             with self.subTest(platform=platform):
                 posts, comments, meta = scrape_hashtag(
                     platform, "#pemprovjatim", max_posts=2,
