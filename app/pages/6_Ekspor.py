@@ -15,7 +15,7 @@ from src.export import export_filtered
 from src.db import get_conn, init_db
 from src.ui import inject_css, page_header
 
-st.set_page_config(page_title="Ekspor Data", page_icon="📥", layout="wide")
+st.set_page_config(page_title="Ekspor Data", page_icon="📥", layout="wide", initial_sidebar_state="expanded")
 
 inject_css(has_sidebar=True)
 page_header(

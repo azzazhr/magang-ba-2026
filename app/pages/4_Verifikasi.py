@@ -15,7 +15,7 @@ from src.queries import latest_predictions
 from src.verify import add_verification, current_label
 from src.ui import inject_css, page_header
 
-st.set_page_config(page_title="Verifikasi & Detail Prediksi", page_icon="🔍", layout="wide")
+st.set_page_config(page_title="Verifikasi & Detail Prediksi", page_icon="🔍", layout="wide", initial_sidebar_state="expanded")
 
 inject_css(has_sidebar=True)
 page_header(

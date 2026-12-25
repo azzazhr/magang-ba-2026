@@ -10,7 +10,7 @@ from src.importer import import_posts, import_comments
 from src.quality import check_required, check_rows, check_duplicates_and_conflicts
 from src.ui import inject_css, page_header
 
-st.set_page_config(page_title="Impor Data", page_icon="📥", layout="wide")
+st.set_page_config(page_title="Impor Data", page_icon="📥", layout="wide", initial_sidebar_state="expanded")
 
 inject_css()
 page_header(

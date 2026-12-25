@@ -1,13 +1,7 @@
 import html
 
 import streamlit as st
-
-MOBILE_NAV_PRIMARY = [
-    ("Home.py", "Beranda", "🏠"),
-    ("pages/2_Data.py", "Data", "🔍"),
-    ("pages/3_Analisis.py", "Analisis", "🤖"),
-    ("pages/5_Dashboard.py", "Dashboard", "📊"),
-]
+import streamlit.components.v1 as components
 
 MOBILE_NAV_ALL = [
     ("Home.py", "Beranda", "🏠"),
@@ -25,16 +19,37 @@ def inject_css(has_sidebar: bool = False) -> None:
     sidebar_css = """
         @media (max-width: 768px) {
             [data-testid="stExpandSidebarButton"] {
-                background: rgba(37, 99, 235, 0.12) !important;
-                border-radius: 10px !important;
-                padding: 0.2rem 0.45rem !important;
+                position: fixed !important;
+                top: 0.5rem !important;
+                right: 0.65rem !important;
+                left: auto !important;
+                z-index: 999998 !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                width: auto !important;
+                height: 42px !important;
+                min-height: 42px;
+                padding: 0 0.85rem !important;
+                border: 1px solid rgba(37, 99, 235, 0.20) !important;
+                border-radius: 12px !important;
+                background: rgba(255, 255, 255, 0.92) !important;
+                box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12) !important;
+                -webkit-backdrop-filter: blur(10px);
+                backdrop-filter: blur(10px);
+            }
+            [data-testid="stExpandSidebarButton"] span,
+            [data-testid="stExpandSidebarButton"] svg,
+            [data-testid="stExpandSidebarButton"] [data-testid="stIconMaterial"] {
+                display: none !important;
             }
             [data-testid="stExpandSidebarButton"]::after {
                 content: "Filter";
-                margin-left: 2px;
+                margin: 0;
                 color: #1D4ED8;
-                font-size: 0.72rem;
+                font-size: 0.84rem;
                 font-weight: 700;
+                line-height: 1;
             }
         }
     """ if has_sidebar else """
@@ -575,9 +590,17 @@ def inject_css(has_sidebar: bool = False) -> None:
             text-align: center;
         }
 
+        /* Keep sidebar permanently open on desktop */
+        @media (min-width: 769px) {
+            [data-testid="stSidebarCollapseButton"],
+            [data-testid="stSidebarCollapsedControl"],
+            [data-testid="collapsedControl"] {
+                display: none !important;
+            }
+        }
+
         /* Mobile navigation (hidden on desktop) */
-        .st-key-mobile_top_nav,
-        .st-key-mobile_bottom_nav { display: none; }
+        .st-key-mobile_top_nav { display: none; }
 
         .mobile-menu-title {
             margin: 0.15rem 0 0.35rem;
@@ -786,14 +809,11 @@ def inject_css(has_sidebar: bool = False) -> None:
             [data-testid="stSidebarNav"] {
                 display: none !important;
             }
-            .block-container {
-                padding-bottom: calc(6.4rem + env(safe-area-inset-bottom)) !important;
-            }
             .st-key-mobile_top_nav {
                 display: block !important;
                 position: fixed;
                 top: 0.5rem;
-                right: 0.65rem;
+                left: 0.65rem;
                 width: 42px !important;
                 max-width: 42px !important;
                 z-index: 999999;
@@ -844,68 +864,97 @@ def inject_css(has_sidebar: bool = False) -> None:
             .st-key-mobile_top_nav [data-testid="stPopoverButton"]:hover [data-testid="stIconMaterial"] {
                 color: #1D4ED8 !important;
             }
-            .st-key-mobile_bottom_nav {
-                display: block !important;
-                position: fixed;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                z-index: 500;
-                padding: 0.35rem 0.4rem calc(0.35rem + env(safe-area-inset-bottom));
-                background: rgba(255, 255, 255, 0.94);
-                -webkit-backdrop-filter: blur(18px);
-                backdrop-filter: blur(18px);
-                border-top: 1px solid rgba(148, 163, 184, 0.22);
-                box-shadow: 0 -12px 30px rgba(15, 23, 42, 0.10);
+            body:has([data-testid="stSidebar"][aria-expanded="true"]) .st-key-mobile_top_nav,
+            body:has([data-testid="stSidebar"][aria-expanded="true"]) [data-testid="stExpandSidebarButton"] {
+                display: none !important;
             }
-            .st-key-mobile_bottom_nav [data-testid="stHorizontalBlock"] {
-                flex-wrap: nowrap !important;
-                gap: 0.1rem !important;
-                align-items: stretch !important;
+
+            [data-testid="stSidebar"] {
+                width: min(90vw, 356px) !important;
+                max-width: 90vw !important;
+                border-right: 1px solid rgba(148, 163, 184, 0.18) !important;
+                box-shadow: 18px 0 48px rgba(2, 6, 23, 0.35);
             }
-            .st-key-mobile_bottom_nav [data-testid="stColumn"] {
-                flex: 1 1 0 !important;
-                width: 0 !important;
-                min-width: 0 !important;
-                padding: 0 !important;
+            [data-testid="stSidebarContent"] {
+                padding-left: 0.95rem !important;
+                padding-right: 0.95rem !important;
+                padding-bottom: 1.6rem !important;
             }
-            .st-key-mobile_bottom_nav [data-testid="stVerticalBlock"] {
-                gap: 0 !important;
+            [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
+                gap: 0.7rem !important;
             }
-            .st-key-mobile_bottom_nav .stPageLink {
-                width: 100%;
-                margin: 0 !important;
+            [data-testid="stSidebar"] h1,
+            [data-testid="stSidebar"] h2,
+            [data-testid="stSidebar"] h3 {
+                font-size: 1.08rem !important;
+                font-weight: 800 !important;
+                margin: 0.15rem 0 0.35rem !important;
+                padding-bottom: 0.55rem !important;
+                border-bottom: 1px solid rgba(148, 163, 184, 0.22) !important;
+                letter-spacing: -0.01em;
             }
-            .st-key-mobile_bottom_nav a[data-testid="stPageLink-NavLink"] {
-                display: flex !important;
-                flex-direction: column !important;
-                align-items: center !important;
-                justify-content: center !important;
-                gap: 2px !important;
-                width: 100% !important;
-                min-height: 54px;
-                margin: 0 !important;
-                padding: 6px 2px !important;
+            [data-testid="stSidebar"] label,
+            [data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
+                color: #CBD5E1 !important;
+                font-size: 0.8rem !important;
+                font-weight: 600 !important;
+                margin-bottom: 0.1rem !important;
+            }
+            [data-testid="stSidebar"] [data-testid="stTextInput"] input,
+            [data-testid="stSidebar"] [data-testid="stDateInput"] input,
+            [data-testid="stSidebar"] textarea {
+                background: rgba(255, 255, 255, 0.08) !important;
+                color: #F8FAFC !important;
+                border: 1px solid rgba(148, 163, 184, 0.30) !important;
                 border-radius: 12px !important;
-                color: #475569 !important;
-                text-align: center;
+                min-height: 42px;
+                padding: 0 0.75rem !important;
             }
-            .st-key-mobile_bottom_nav a[data-testid="stPageLink-NavLink"]:hover,
-            .st-key-mobile_bottom_nav a[data-testid="stPageLink-NavLink"]:focus-visible {
-                background: rgba(37, 99, 235, 0.09) !important;
-                color: #1D4ED8 !important;
+            [data-testid="stSidebar"] [data-testid="stTextInput"] input::placeholder,
+            [data-testid="stSidebar"] [data-testid="stDateInput"] input::placeholder {
+                color: #94A3B8 !important;
+                opacity: 1 !important;
             }
-            .st-key-mobile_bottom_nav a[data-testid="stPageLink-NavLink"] p {
-                margin: 0 !important;
-                color: inherit !important;
-                font-size: 0.66rem !important;
-                font-weight: 700 !important;
-                line-height: 1.1 !important;
-                white-space: nowrap;
+            [data-testid="stSidebar"] [data-testid="stDateInput"] > div,
+            [data-testid="stSidebar"] [data-baseweb="base-input"],
+            [data-testid="stSidebar"] [data-baseweb="input"] {
+                background: rgba(255, 255, 255, 0.08) !important;
+                border: 1px solid rgba(148, 163, 184, 0.30) !important;
+                border-radius: 12px !important;
             }
-            .st-key-mobile_bottom_nav a[data-testid="stPageLink-NavLink"] > span {
-                font-size: 1.12rem !important;
-                line-height: 1 !important;
+            [data-testid="stSidebar"] [data-baseweb="input"] input {
+                border: none !important;
+                background: transparent !important;
+            }
+            [data-testid="stSidebar"] [data-testid="stDateInput"] svg {
+                color: #CBD5E1 !important;
+                fill: #CBD5E1 !important;
+            }
+            [data-testid="stSidebar"] [data-testid="stMultiSelect"] > div > div,
+            [data-testid="stSidebar"] [data-testid="stSelectbox"] > div > div,
+            [data-testid="stSidebar"] [data-baseweb="select"] > div {
+                background: rgba(255, 255, 255, 0.08) !important;
+                border: 1px solid rgba(148, 163, 184, 0.30) !important;
+                border-radius: 12px !important;
+                color: #F8FAFC !important;
+                min-height: 42px;
+            }
+            [data-testid="stSidebar"] [data-baseweb="select"] span,
+            [data-testid="stSidebar"] [data-baseweb="select"] input {
+                color: #F8FAFC !important;
+            }
+            [data-testid="stSidebar"] [data-baseweb="select"] svg {
+                color: #CBD5E1 !important;
+                fill: #CBD5E1 !important;
+            }
+            [data-testid="stSidebar"] .stMultiSelect [data-baseweb="tag"] {
+                border-radius: 8px !important;
+                padding: 3px 6px !important;
+                font-size: 0.75rem !important;
+                line-height: 1.15 !important;
+            }
+            [data-testid="stSidebar"] [data-baseweb="tag"] span {
+                color: #fff !important;
             }
             [data-testid="stPopoverBody"] {
                 border-radius: 18px !important;
@@ -929,7 +978,46 @@ def inject_css(has_sidebar: bool = False) -> None:
         unsafe_allow_html=True,
     )
     st.markdown(f"<style>{sidebar_css}</style>", unsafe_allow_html=True)
+    force_desktop_sidebar()
     mobile_nav()
+
+
+def force_desktop_sidebar() -> None:
+    components.html(
+        """
+        <script>
+        (function () {
+            try {
+                const parentWin = window.parent;
+                const doc = parentWin.document;
+                const isDesktop = () => parentWin.innerWidth > 768;
+                let lastClick = 0;
+                function expandSidebar() {
+                    if (!isDesktop()) return;
+                    if (Date.now() - lastClick < 500) return;
+                    const btn = doc.querySelector(
+                        '[data-testid="stExpandSidebarButton"], ' +
+                        '[data-testid="stSidebarCollapsedControl"], ' +
+                        '[data-testid="collapsedControl"]'
+                    );
+                    if (!btn) return;
+                    const style = parentWin.getComputedStyle(btn);
+                    if (style.display === 'none' || style.visibility === 'hidden') return;
+                    lastClick = Date.now();
+                    btn.click();
+                }
+                const observer = new MutationObserver(expandSidebar);
+                observer.observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-expanded', 'style', 'class'] });
+                parentWin.addEventListener('resize', expandSidebar);
+                expandSidebar();
+                setTimeout(expandSidebar, 250);
+                setTimeout(expandSidebar, 800);
+            } catch (e) {}
+        })();
+        </script>
+        """,
+        height=0,
+    )
 
 
 def mobile_nav() -> None:
@@ -945,15 +1033,6 @@ def mobile_nav() -> None:
                 unsafe_allow_html=True,
             )
             for path, label, icon in MOBILE_NAV_ALL:
-                try:
-                    st.page_link(path, label=label, icon=icon, width="stretch")
-                except Exception:
-                    pass
-
-    with st.container(key="mobile_bottom_nav"):
-        cols = st.columns(len(MOBILE_NAV_PRIMARY), gap="small")
-        for col, (path, label, icon) in zip(cols, MOBILE_NAV_PRIMARY):
-            with col:
                 try:
                     st.page_link(path, label=label, icon=icon, width="stretch")
                 except Exception:

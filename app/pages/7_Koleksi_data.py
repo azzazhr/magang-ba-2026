@@ -56,7 +56,7 @@ def tarik_cadangan(platform: str, mode_api: str, target_input: str, max_posts: i
     return df_posts, df_comments, meta_tarik["mode"]  # "live" (TikTok) / "simulasi"
 
 
-st.set_page_config(page_title="Koleksi Data (Hashtag & Akun)", page_icon="🔍", layout="wide")
+st.set_page_config(page_title="Koleksi Data (Hashtag & Akun)", page_icon="🔍", layout="wide", initial_sidebar_state="expanded")
 inject_css()
 page_header(
     title="Koleksi Data Otomatis",
