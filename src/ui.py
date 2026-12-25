@@ -284,14 +284,50 @@ def inject_css(has_sidebar: bool = False) -> None:
         }
         [data-testid="stSidebar"] [data-baseweb="select"] > div,
         [data-testid="stSidebar"] [data-baseweb="input"] > div,
-        [data-testid="stSidebar"] textarea {
+        [data-testid="stSidebar"] textarea,
+        [data-testid="stSidebar"] [data-testid="stSelectbox"] [role="group"],
+        [data-testid="stSidebar"] [data-testid="stMultiSelect"] div:has(> [data-testid="stMultiSelectTagsContainer"]),
+        [data-testid="stSidebar"] [data-testid="stTextInputRootElement"],
+        [data-testid="stSidebar"] [data-testid="stDateInputField"] {
             background: rgba(255, 255, 255, 0.07) !important;
             border-color: rgba(148, 163, 184, 0.24) !important;
             color: #F1F5F9 !important;
+            border-radius: 12px !important;
         }
         [data-testid="stSidebar"] [data-baseweb="select"] span,
-        [data-testid="stSidebar"] input {
+        [data-testid="stSidebar"] input,
+        [data-testid="stSidebar"] [data-testid="stSelectbox"] input[role="combobox"],
+        [data-testid="stSidebar"] [data-testid="stTextInputField"],
+        [data-testid="stSidebar"] [data-testid="stDateInputField"] [role="spinbutton"] {
             color: #F8FAFC !important;
+            -webkit-text-fill-color: #F8FAFC !important;
+            caret-color: #F8FAFC !important;
+        }
+        [data-testid="stSidebar"] [data-testid="stSelectbox"] input[role="combobox"],
+        [data-testid="stSidebar"] [data-testid="stTextInputField"],
+        [data-testid="stSidebar"] [data-testid="stDateInputField"] input {
+            background: transparent !important;
+        }
+        [data-testid="stSidebar"] [data-testid="stSelectbox"] input[role="combobox"]::placeholder,
+        [data-testid="stSidebar"] [data-testid="stTextInputField"]::placeholder,
+        [data-testid="stSidebar"] [data-testid="stMultiSelect"] input::placeholder,
+        [data-testid="stSidebar"] [data-testid="stDateInputField"] [data-placeholder="true"] {
+            color: #94A3B8 !important;
+            -webkit-text-fill-color: #94A3B8 !important;
+            opacity: 1 !important;
+        }
+        [data-testid="stSidebar"] [data-testid="stSelectbox"] svg,
+        [data-testid="stSidebar"] [data-testid="stMultiSelect"] svg,
+        [data-testid="stSidebar"] [data-testid="stTextInputRootElement"] svg,
+        [data-testid="stSidebar"] [data-testid="stDateInputField"] svg {
+            color: #CBD5E1 !important;
+            fill: #CBD5E1 !important;
+        }
+        [data-testid="stSidebar"] [data-testid="stSelectbox"] [role="group"]:focus-within,
+        [data-testid="stSidebar"] [data-testid="stMultiSelect"] div:has(> [data-testid="stMultiSelectTagsContainer"]):focus-within,
+        [data-testid="stSidebar"] [data-testid="stTextInputRootElement"]:focus-within,
+        [data-testid="stSidebar"] [data-testid="stDateInputField"]:focus-within {
+            border-color: #38BDF8 !important;
         }
         [data-testid="stSidebar"] .stMultiSelect [data-baseweb="tag"] {
             background: linear-gradient(135deg, #2563EB, #06B6D4) !important;
@@ -301,8 +337,11 @@ def inject_css(has_sidebar: bool = False) -> None:
 
         /* Buttons & page links */
         .stButton > button,
+        .stButton [data-testid^="stBaseButton-"],
         .stDownloadButton > button,
-        [data-testid="stFormSubmitButton"] > button {
+        .stDownloadButton [data-testid^="stBaseButton-"],
+        [data-testid="stFormSubmitButton"] > button,
+        [data-testid="stFormSubmitButton"] [data-testid^="stBaseButton-"] {
             position: relative;
             overflow: hidden;
             border-radius: 12px !important;
@@ -317,8 +356,11 @@ def inject_css(has_sidebar: bool = False) -> None:
             transition: transform 0.16s ease, box-shadow 0.16s ease, background-position 0.35s ease !important;
         }
         .stButton > button:hover,
+        .stButton [data-testid^="stBaseButton-"]:hover,
         .stDownloadButton > button:hover,
-        [data-testid="stFormSubmitButton"] > button:hover {
+        .stDownloadButton [data-testid^="stBaseButton-"]:hover,
+        [data-testid="stFormSubmitButton"] > button:hover,
+        [data-testid="stFormSubmitButton"] [data-testid^="stBaseButton-"]:hover {
             transform: translateY(-2px);
             background-position: 100% 50% !important;
             box-shadow: 0 15px 30px rgba(37, 99, 235, 0.34) !important;
@@ -747,8 +789,11 @@ def inject_css(has_sidebar: bool = False) -> None:
             }
 
             .stButton > button,
+            .stButton [data-testid^="stBaseButton-"],
             .stDownloadButton > button,
-            [data-testid="stFormSubmitButton"] > button {
+            .stDownloadButton [data-testid^="stBaseButton-"],
+            [data-testid="stFormSubmitButton"] > button,
+            [data-testid="stFormSubmitButton"] [data-testid^="stBaseButton-"] {
                 width: 100%;
                 min-height: 44px;
                 padding: 0.62rem 0.9rem !important;
@@ -896,14 +941,26 @@ def inject_css(has_sidebar: bool = False) -> None:
                 font-weight: 600 !important;
                 margin-bottom: 0.1rem !important;
             }
+            [data-testid="stSidebar"] [data-testid="stTextInputRootElement"],
             [data-testid="stSidebar"] [data-testid="stTextInput"] input,
-            [data-testid="stSidebar"] [data-testid="stDateInput"] input,
+            [data-testid="stSidebar"] [data-testid="stSelectbox"] [role="group"],
+            [data-testid="stSidebar"] [data-testid="stMultiSelect"] div:has(> [data-testid="stMultiSelectTagsContainer"]),
+            [data-testid="stSidebar"] [data-testid="stDateInputField"],
             [data-testid="stSidebar"] textarea {
                 background: rgba(255, 255, 255, 0.08) !important;
                 color: #F8FAFC !important;
                 border: 1px solid rgba(148, 163, 184, 0.30) !important;
                 border-radius: 12px !important;
                 min-height: 42px;
+            }
+            [data-testid="stSidebar"] [data-testid="stTextInput"] input,
+            [data-testid="stSidebar"] [data-testid="stDateInput"] input {
+                border: none !important;
+                background: transparent !important;
+                min-height: unset;
+                color: #F8FAFC !important;
+            }
+            [data-testid="stSidebar"] [data-testid="stTextInputField"] {
                 padding: 0 0.75rem !important;
             }
             [data-testid="stSidebar"] [data-testid="stTextInput"] input::placeholder,
