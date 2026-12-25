@@ -14,7 +14,7 @@ st.set_page_config(
     page_title="Analisis Konten & Sentimen Media Sosial",
     page_icon="📊",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="auto",
 )
 
 inject_css()

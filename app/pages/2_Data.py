@@ -14,7 +14,7 @@ from src.db import get_conn, init_db
 from src.queries import filter_comments, filter_posts
 from src.ui import inject_css, page_header
 
-st.set_page_config(page_title="Eksplorasi & Filter Data", page_icon="🔍", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="Eksplorasi & Filter Data", page_icon="🔍", layout="wide", initial_sidebar_state="auto")
 
 inject_css(has_sidebar=True)
 page_header(

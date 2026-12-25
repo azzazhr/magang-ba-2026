@@ -51,6 +51,10 @@ def inject_css(has_sidebar: bool = False) -> None:
                 font-weight: 700;
                 line-height: 1;
             }
+            body:has([data-testid="stSidebar"][aria-expanded="true"]) .st-key-mobile_top_nav,
+            body:has([data-testid="stSidebar"][aria-expanded="true"]) [data-testid="stExpandSidebarButton"] {
+                display: none !important;
+            }
         }
     """ if has_sidebar else """
         @media (max-width: 768px) {
@@ -851,8 +855,10 @@ def inject_css(has_sidebar: bool = False) -> None:
                 gap: 0 !important;
                 margin-right: 0 !important;
             }
-            .st-key-mobile_top_nav [data-testid="stPopoverButton"] [data-testid="stMarkdownContainer"],
-            .st-key-mobile_top_nav [data-testid="stPopoverButton"] [aria-hidden="true"] {
+            .st-key-mobile_top_nav [data-testid="stPopoverButton"] [data-testid="stMarkdownContainer"] {
+                display: none !important;
+            }
+            .st-key-mobile_top_nav [data-testid="stPopoverButton"] > div > div[aria-hidden="true"] {
                 display: none !important;
             }
             .st-key-mobile_top_nav [data-testid="stPopoverButton"] [data-testid="stIconMaterial"] {
@@ -864,17 +870,7 @@ def inject_css(has_sidebar: bool = False) -> None:
             .st-key-mobile_top_nav [data-testid="stPopoverButton"]:hover [data-testid="stIconMaterial"] {
                 color: #1D4ED8 !important;
             }
-            body:has([data-testid="stSidebar"][aria-expanded="true"]) .st-key-mobile_top_nav,
-            body:has([data-testid="stSidebar"][aria-expanded="true"]) [data-testid="stExpandSidebarButton"] {
-                display: none !important;
-            }
-
             [data-testid="stSidebar"] {
-                width: min(90vw, 356px) !important;
-                max-width: 90vw !important;
-                border-right: 1px solid rgba(148, 163, 184, 0.18) !important;
-                box-shadow: 18px 0 48px rgba(2, 6, 23, 0.35);
-            }
             [data-testid="stSidebarContent"] {
                 padding-left: 0.95rem !important;
                 padding-right: 0.95rem !important;

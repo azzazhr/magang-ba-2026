@@ -14,7 +14,7 @@ from src.predict import load_model, predict_and_store
 from src.db import get_conn, init_db
 from src.ui import inject_css, page_header
 
-st.set_page_config(page_title="Analisis Sentimen", page_icon="📊", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="Analisis Sentimen", page_icon="📊", layout="wide", initial_sidebar_state="auto")
 
 inject_css()
 page_header(
